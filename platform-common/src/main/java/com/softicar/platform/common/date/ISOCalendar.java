@@ -22,7 +22,7 @@ public class ISOCalendar {
 
 	public static final int SECONDS_PER_DAY = 24 * 3600;
 	public static final Locale LOCALE = Locale.GERMANY;
-	public static final TimeZone TIME_ZONE = TimeZone.getTimeZone("Europe/Berlin");
+	public static final TimeZone TIME_ZONE = TimeZone.getTimeZone("Europe/Sarajevo");
 	static {
 		setDefaultTimeZone();
 	}
