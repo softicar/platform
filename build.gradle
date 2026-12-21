@@ -22,7 +22,6 @@ def catalogLibraries = versionCatalogs.named('libs').with { catalog ->
 		"${library.group}:${library.name}:${library.version}"
 	}
 }
-def nettyVersion = libs.versions.netty.get()
 def testLibraries = [libs.junit, libs.mockito.core]
 
 if(project.hasProperty('dependencyProxy')) {
@@ -55,15 +54,6 @@ subprojects {
 			
 			// force all libraries of the version catalog to their catalog versions
 			force(*catalogLibraries)
-
-			eachDependency { details ->
-				// force version for most 'io.netty' dependencies
-				if (details.requested.group == 'io.netty') {
-					if(details.requested.name != 'netty-tcnative-classes') {
-						details.useVersion nettyVersion
-					}
-				}
-			}
 		}
 	}
 
