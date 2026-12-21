@@ -30,6 +30,7 @@ import com.softicar.platform.emf.data.table.IEmfDataTableDiv;
 import com.softicar.platform.emf.predicate.IEmfPredicate;
 import com.softicar.platform.emf.table.IEmfTable;
 import com.softicar.platform.emf.table.row.IEmfTableRow;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -120,14 +121,31 @@ public class EmfManagementDiv<R extends IEmfTableRow<R, P>, P, S> extends DomDiv
 
 	private boolean isScopeChanged(IDomRefreshBusEvent event) {
 
-		Object scope = scopeEntity;
-		while (scope != null) {
+		return isScopeChanged(event, scopeEntity);
+	}
+
+	/**
+	 * Determines whether the given scope, or one of its parent scopes, is
+	 * changed according to the given event.
+	 *
+	 * @param event
+	 *            the {@link IDomRefreshBusEvent} (never <i>null</i>)
+	 * @param scope
+	 *            the scope (may be <i>null</i>)
+	 * @return <i>true</i> if the scope or one of its parent scopes is changed;
+	 *         <i>false</i> otherwise
+	 */
+	static boolean isScopeChanged(IDomRefreshBusEvent event, Object scope) {
+
+		// the set ends the loop if parent scopes form a cycle
+		Set<Object> visitedScopes = new HashSet<>();
+		while (scope != null && visitedScopes.add(scope)) {
 			if (event.isChanged(scope)) {
 				return true;
 			}
 			scope = CastUtils//
 				.tryCast(scope, IEmfTableRow.class)
-				.map(row -> row.table().getScope(row))
+				.flatMap(row -> row.table().getScope(row))
 				.orElse(null);
 		}
 		return false;
