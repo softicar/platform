@@ -2,8 +2,8 @@ if(hasProperty('pluginProxy')) {
 	println "Using plugin proxy: $pluginProxy"
 	pluginManagement {
 		repositories.maven {
-			allowInsecureProtocol true
-			url "${pluginProxy}"
+			allowInsecureProtocol = true
+			url = "${pluginProxy}"
 		}
 	}
 }

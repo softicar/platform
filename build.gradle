@@ -157,8 +157,8 @@ subprojects {
 						url = PUBLISH_URL
 						if(PUBLISH_USERNAME != null) {
 							credentials(PasswordCredentials) {
-								username PUBLISH_USERNAME
-								password PUBLISH_PASSWORD
+								username = PUBLISH_USERNAME
+								password = PUBLISH_PASSWORD
 							}
 						}
 					}
