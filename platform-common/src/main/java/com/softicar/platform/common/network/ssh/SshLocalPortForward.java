@@ -24,7 +24,7 @@ class SshLocalPortForward implements ISshLocalPortForward {
 					configuration.getSshUser(),
 					configuration.getSshHost(),
 					configuration.getSshPort());
-			this.session.setConfig("StrictHostKeyChecking", "no");
+			JschUtils.configureHostKeyChecking(session);
 			this.session.connect(configuration.getTimeout());
 			this.localPort = session
 				.setPortForwardingL(//

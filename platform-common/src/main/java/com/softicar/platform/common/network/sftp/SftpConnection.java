@@ -7,6 +7,7 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
 import com.softicar.platform.common.core.utils.CastUtils;
+import com.softicar.platform.common.network.ssh.JschUtils;
 import java.io.Closeable;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -236,7 +237,7 @@ public class SftpConnection implements Closeable {
 			try {
 				Session session = jsch.getSession(username, hostname);
 				session.setTimeout(TIMEOUT);
-				session.setConfig("StrictHostKeyChecking", "no");
+				JschUtils.configureHostKeyChecking(session);
 				session.connect();
 				return session;
 			} catch (JSchException exception) {

@@ -16,7 +16,7 @@ public class SshSession implements AutoCloseable {
 
 		try {
 			this.session = jsch.getSession(username, hostname, 22);
-			this.session.setConfig("StrictHostKeyChecking", "no");
+			JschUtils.configureHostKeyChecking(session);
 			this.session.connect(10 * 1000);
 		} catch (JSchException exception) {
 			throw new JschRuntimeException(exception);
