@@ -55,6 +55,7 @@ public class WebServiceBrokerService implements IWebService {
 	@Override
 	public void service(HttpServletRequest request, HttpServletResponse response) {
 
+		WebServiceSecurityHeaders.apply(response);
 		try (SingletonSetScope scope = new SingletonSetScope()) {
 			// get service id
 			var serviceUuid = new WebServiceUuidFetcher(request).getServiceUuidOrThrow();
