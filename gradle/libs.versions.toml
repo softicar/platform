@@ -1,0 +1,103 @@
+# Versions of all libraries used by this repository.
+#
+# Every library listed under [libraries] is forced to its version here, in all
+# configurations of all subprojects (see build.gradle). To pin a transitive
+# dependency, add it here even if no subproject declares it directly.
+
+[versions]
+angus-activation = "2.0.3"
+angus-mail = "2.0.5"
+asm = "9.11.1"
+bcprov = "1.87"
+byte-buddy = "1.18.17"
+classgraph = "6.0.2"
+commons-codec = "1.23.0"
+commons-collections4 = "4.6.0"
+commons-compress = "1.28.0"
+commons-io = "2.22.0"
+commons-lang3 = "3.22.0"
+commons-logging = "1.4.0"
+commons-net = "3.13.0"
+commons-text = "1.15.0"
+error-prone-annotations = "2.53.0"
+flying-saucer-pdf = "10.8.0"
+gson = "2.15.0"
+guava = "33.8.0-jre"
+h2 = "2.5.252"
+hikaricp = "7.1.0"
+imageio-jpeg = "3.15.3"
+jai-imageio-jpeg2000 = "1.4.0"
+jakarta-activation = "2.1.4"
+jakarta-mail = "2.1.5"
+jakarta-servlet-api = "6.0.0"
+jcifs-ng = "2.1.10"
+jetty = "12.1.15"
+jsch = "2.28.8"
+json-path = "3.0.0"
+json-smart = "2.6.1"
+jsoup = "1.24.1"
+jspecify = "1.0.1"
+junit = "4.13.2"
+log4j = "2.26.1"
+mariadb-java-client = "4.0.0"
+mockito = "5.24.0"
+netty = "4.2.21.Final"
+pdfbox = "3.0.8"
+poi = "6.0.0"
+selenium = "4.53.0"
+simple-java-mail = "9.3.10"
+slf4j = "2.0.20"
+tesseract = "5.5.3-1.5.14"
+tinymce = "6.8.6"
+
+[libraries]
+angus-activation = { module = "org.eclipse.angus:angus-activation", version.ref = "angus-activation" }
+angus-mail = { module = "org.eclipse.angus:angus-mail", version.ref = "angus-mail" }
+asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bcprov" }
+byte-buddy = { module = "net.bytebuddy:byte-buddy", version.ref = "byte-buddy" }
+byte-buddy-agent = { module = "net.bytebuddy:byte-buddy-agent", version.ref = "byte-buddy" }
+classgraph = { module = "io.github.classgraph:classgraph", version.ref = "classgraph" }
+commons-codec = { module = "commons-codec:commons-codec", version.ref = "commons-codec" }
+commons-collections4 = { module = "org.apache.commons:commons-collections4", version.ref = "commons-collections4" }
+commons-compress = { module = "org.apache.commons:commons-compress", version.ref = "commons-compress" }
+commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
+commons-logging = { module = "commons-logging:commons-logging", version.ref = "commons-logging" }
+commons-net = { module = "commons-net:commons-net", version.ref = "commons-net" }
+commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
+error-prone-annotations = { module = "com.google.errorprone:error_prone_annotations", version.ref = "error-prone-annotations" }
+flying-saucer-pdf = { module = "org.xhtmlrenderer:flying-saucer-pdf", version.ref = "flying-saucer-pdf" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+h2 = { module = "com.h2database:h2", version.ref = "h2" }
+hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikaricp" }
+imageio-jpeg = { module = "com.twelvemonkeys.imageio:imageio-jpeg", version.ref = "imageio-jpeg" }
+jai-imageio-jpeg2000 = { module = "com.github.jai-imageio:jai-imageio-jpeg2000", version.ref = "jai-imageio-jpeg2000" }
+jakarta-activation-api = { module = "jakarta.activation:jakarta.activation-api", version.ref = "jakarta-activation" }
+jakarta-mail-api = { module = "jakarta.mail:jakarta.mail-api", version.ref = "jakarta-mail" }
+jakarta-servlet-api = { module = "jakarta.servlet:jakarta.servlet-api", version.ref = "jakarta-servlet-api" }
+jcifs-ng = { module = "eu.agno3.jcifs:jcifs-ng", version.ref = "jcifs-ng" }
+jetty-ee10-servlet = { module = "org.eclipse.jetty.ee10:jetty-ee10-servlet", version.ref = "jetty" }
+jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
+json-path = { module = "com.jayway.jsonpath:json-path", version.ref = "json-path" }
+json-smart = { module = "net.minidev:json-smart", version.ref = "json-smart" }
+jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
+junit = { module = "junit:junit", version.ref = "junit" }
+log4j-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
+mariadb-java-client = { module = "org.mariadb.jdbc:mariadb-java-client", version.ref = "mariadb-java-client" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+outlook-module = { module = "org.simplejavamail:outlook-module", version.ref = "simple-java-mail" }
+pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
+poi = { module = "org.apache.poi:poi", version.ref = "poi" }
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
+poi-scratchpad = { module = "org.apache.poi:poi-scratchpad", version.ref = "poi" }
+selenium-chrome-driver = { module = "org.seleniumhq.selenium:selenium-chrome-driver", version.ref = "selenium" }
+selenium-support = { module = "org.seleniumhq.selenium:selenium-support", version.ref = "selenium" }
+simple-java-mail = { module = "org.simplejavamail:simple-java-mail", version.ref = "simple-java-mail" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
+tesseract-platform = { module = "org.bytedeco:tesseract-platform", version.ref = "tesseract" }
+tinymce = { module = "org.webjars.npm:tinymce", version.ref = "tinymce" }

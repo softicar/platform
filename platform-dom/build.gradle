@@ -1,8 +1,8 @@
 dependencies {
 	api project(':platform-common')
-	api "junit:junit:$versions.junit"
-	api "com.google.code.gson:gson:$versions.gson"
+	api libs.junit
+	api libs.gson
 	
-	implementation "com.google.guava:guava:$versions.guava"
-	implementation "io.github.classgraph:classgraph:$versions.classgraph"
+	implementation libs.guava
+	implementation libs.classgraph
 }

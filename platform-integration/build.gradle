@@ -12,10 +12,10 @@ dependencies {
 	implementation project(':platform-dom')
 	implementation project(':platform-emf')
 	implementation project(':platform-workflow-module')
-	implementation "com.google.code.gson:gson:$versions.gson"
-	implementation "io.github.classgraph:classgraph:$versions.classgraph"
+	implementation libs.gson
+	implementation libs.classgraph
 
-	testRuntimeOnly "org.mariadb.jdbc:mariadb-java-client:$versions.mariadbJavaClient"
+	testRuntimeOnly libs.mariadb.java.client
 }
 
 // -------------------- validation -------------------- //

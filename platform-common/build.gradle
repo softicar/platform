@@ -1,15 +1,15 @@
 dependencies {
-	api "com.github.mwiede:jsch:$versions.jsch"
+	api libs.jsch
 
-	api "junit:junit:$versions.junit"
-	api "org.mockito:mockito-core:$versions.mockito"
+	api libs.junit
+	api libs.mockito.core
 
-	implementation "com.jayway.jsonpath:json-path:$versions.jsonPath"
-	implementation "commons-codec:commons-codec:$versions.commonsCodec"
-	implementation "commons-net:commons-net:$versions.commonsNet"
-	implementation "io.github.classgraph:classgraph:$versions.classgraph"
-	implementation "org.ow2.asm:asm:$versions.asm"
+	implementation libs.json.path
+	implementation libs.commons.codec
+	implementation libs.commons.net
+	implementation libs.classgraph
+	implementation libs.asm
 	// Required to avoid SLF4J warnings during Gradle based builds.
-	implementation "org.slf4j:slf4j-simple:$versions.slf4j"
-	implementation "org.apache.logging.log4j:log4j-core:$versions.log4j"
+	implementation libs.slf4j.simple
+	implementation libs.log4j.core
 }

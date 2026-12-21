@@ -10,56 +10,20 @@ plugins {
 
 // -------------------- dependencies -------------------- //
 
-// The identifiers below correspond to artifact names in camelCase.
-project.ext {
-	versions = [
-		angusMail: "2.0.5",
-		angusActivation: "2.0.3",
-		asm: "9.11.1",
-		bcprov: "1.87",
-		byteBuddy: "1.18.17",
-		classgraph: "6.0.2",
-		commonsCodec: "1.23.0",
-		commonsCollections4: "4.6.0",
-		commonsCompress: "1.28.0",
-		commonsIo: "2.22.0",
-		commonsLang3: "3.22.0",
-		commonsLogging: "1.4.0",
-		commonsNet: "3.13.0",
-		commonsText: "1.15.0",
-		errorProneAnnotations: "2.53.0",
-		flyingSaucerPdf: "10.8.0",
-		gson: "2.15.0",
-		guava: "33.8.0-jre",
-		h2: "2.5.252",
-		hikariCp: "7.1.0",
-		imageioJpeg: "3.15.3",
-		jaiImageioJpeg2000: "1.4.0",
-		jakartaActivation: "2.1.4",
-		jakartaMail: "2.1.5",
-		jakartaServletApi: "6.0.0",
-		jcifsNg: "2.1.10",
-		jettyServlet: "12.1.15",
-		jettyServer: "12.1.15",
-		jsch: "2.28.8",
-		jsonPath: "3.0.0",
-		jsonSmart: "2.6.1",
-		jsoup: "1.24.1",
-		jspecify: "1.0.1",
-		junit: "4.13.2",
-		log4j: "2.26.1",
-		mariadbJavaClient: "4.0.0",
-		mockito: "5.24.0",
-		netty: "4.2.21.Final",
-		pdfbox: "3.0.8",
-		poi: "6.0.0",
-		selenium: "4.53.0",
-		simpleJavaMail: "9.3.10",
-		slf4j: "2.0.20",
-		tesseract: "5.5.3-1.5.14",
-		tinymce: "6.8.6",
-	]
+// All library versions are defined in the version catalog: gradle/libs.versions.toml
+
+// The values below are read from the catalog of the root project, since the
+// 'subprojects' blocks must not look up 'libs' in the parent project.
+
+// Coordinates (group:name:version) of all libraries of the version catalog.
+def catalogLibraries = versionCatalogs.named('libs').with { catalog ->
+	catalog.libraryAliases.collect { alias ->
+		def library = catalog.findLibrary(alias).get().get()
+		"${library.group}:${library.name}:${library.version}"
+	}
 }
+def nettyVersion = libs.versions.netty.get()
+def testLibraries = [libs.junit, libs.mockito.core]
 
 if(project.hasProperty('dependencyProxy')) {
 	println "Using dependency proxy: $dependencyProxy"
@@ -89,67 +53,14 @@ subprojects {
 		resolutionStrategy {
 			failOnVersionConflict()
 			
-			force "com.google.guava:guava:$versions.guava"
-			force "jakarta.activation:jakarta.activation-api:$versions.jakartaActivation"
-			force "commons-codec:commons-codec:$versions.commonsCodec"
-			force "jakarta.servlet:jakarta.servlet-api:$versions.jakartaServletApi"
-			force "net.bytebuddy:byte-buddy:$versions.byteBuddy"
-			force "net.bytebuddy:byte-buddy-agent:$versions.byteBuddy"
-			force "org.apache.commons:commons-compress:$versions.commonsCompress"
-			force "org.apache.logging.log4j:log4j-api:$versions.log4j"
-			force "org.bouncycastle:bcprov-jdk18on:$versions.bcprov"
-			force "org.slf4j:slf4j-api:$versions.slf4j"
-
-			force "net.minidev:json-smart:$versions.jsonSmart"
-			force "com.google.errorprone:error_prone_annotations:$versions.errorProneAnnotations"
-			force "org.apache.commons:commons-lang3:$versions.commonsLang3"
-			force "org.apache.poi:poi:$versions.poi"
-			force "org.apache.poi:poi-ooxml:$versions.poi"
-			force "org.apache.poi:poi-scratchpad:$versions.poi"
-			force "org.ow2.asm:asm:$versions.asm"
-			force "commons-io:commons-io:$versions.commonsIo"
-			force "junit:junit:$versions.junit"
-			force "com.github.jai-imageio:jai-imageio-jpeg2000:$versions.jaiImageioJpeg2000"
-			force "com.twelvemonkeys.imageio:imageio-jpeg:$versions.imageioJpeg"
-			force "com.github.mwiede:jsch:$versions.jsch"
-
-			force "com.google.code.gson:gson:$versions.gson"
-			force "com.h2database:h2:$versions.h2"
-			force "com.jayway.jsonpath:json-path:$versions.jsonPath"
-			force "com.zaxxer:HikariCP:$versions.hikariCp"
-			force "commons-net:commons-net:$versions.commonsNet"
-			force "eu.agno3.jcifs:jcifs-ng:$versions.jcifsNg"
-			force "io.github.classgraph:classgraph:$versions.classgraph"
-			force "jakarta.mail:jakarta.mail-api:$versions.jakartaMail"
-			force "org.apache.commons:commons-collections4:$versions.commonsCollections4"
-			force "org.apache.commons:commons-text:$versions.commonsText"
-			force "org.apache.logging.log4j:log4j-core:$versions.log4j"
-			force "org.apache.pdfbox:pdfbox:$versions.pdfbox"
-			force "org.bytedeco:tesseract-platform:$versions.tesseract"
-			force "org.eclipse.angus:angus-mail:$versions.angusMail"
-			force "org.eclipse.jetty.ee10:jetty-ee10-servlet:$versions.jettyServlet"
-			force "org.jsoup:jsoup:$versions.jsoup"
-			force "org.mariadb.jdbc:mariadb-java-client:$versions.mariadbJavaClient"
-			force "org.mockito:mockito-core:$versions.mockito"
-			force "org.seleniumhq.selenium:selenium-chrome-driver:$versions.selenium"
-			force "org.seleniumhq.selenium:selenium-support:$versions.selenium"
-			force "org.simplejavamail:outlook-module:$versions.simpleJavaMail"
-			force "org.simplejavamail:simple-java-mail:$versions.simpleJavaMail"
-			force "org.slf4j:slf4j-simple:$versions.slf4j"
-			force "org.webjars.npm:tinymce:$versions.tinymce"
-			force "org.xhtmlrenderer:flying-saucer-pdf:$versions.flyingSaucerPdf"
-			
-			force "org.eclipse.angus:angus-mail:$versions.angusMail"
-			force "org.eclipse.angus:angus-activation:$versions.angusActivation"
-			force "commons-logging:commons-logging:$versions.commonsLogging"
-			
-			force "org.jspecify:jspecify:$versions.jspecify"
+			// force all libraries of the version catalog to their catalog versions
+			force(*catalogLibraries)
 
 			eachDependency { details ->
 				// force version for most 'io.netty' dependencies
 				if (details.requested.group == 'io.netty') {
 					if(details.requested.name != 'netty-tcnative-classes') {
-						details.useVersion "$versions.netty"
+						details.useVersion nettyVersion
 					}
 				}
 			}
@@ -211,8 +122,7 @@ subprojects {
 	}
 
 	dependencies {
-		testImplementation "junit:junit:$versions.junit"
-		testImplementation "org.mockito:mockito-core:$versions.mockito"
+		testLibraries.each { testImplementation it }
 	}
 }
 

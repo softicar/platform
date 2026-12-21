@@ -4,12 +4,12 @@ dependencies {
 	api project(':platform-common-web')
 	api project(':platform-dom')
 	
-	implementation "org.seleniumhq.selenium:selenium-chrome-driver:$versions.selenium"
-	implementation "org.seleniumhq.selenium:selenium-support:$versions.selenium"
+	implementation libs.selenium.chrome.driver
+	implementation libs.selenium.support
 
 	// Explicitly depend on a transitive dependency of Selenium, in order to avoid a false-positive in the Sonatype Lift report:
 	// We already enforce a guava version without vulnerabilities but Lift does not recognize that unless the dependency is explicit.
-	implementation "com.google.guava:guava:$versions.guava"
+	implementation libs.guava
 }
 
 eclipse.classpath {
