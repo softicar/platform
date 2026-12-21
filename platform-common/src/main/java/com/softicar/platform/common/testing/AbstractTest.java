@@ -5,7 +5,7 @@ import com.softicar.platform.common.core.clock.TestClock;
 import com.softicar.platform.common.core.interfaces.ITestMarker;
 import com.softicar.platform.common.core.thread.sleeper.CurrentSleeper;
 import com.softicar.platform.common.core.thread.sleeper.TestSleeper;
-import com.softicar.platform.common.date.ISOCalendar;
+import com.softicar.platform.common.date.PlatformTimeZone;
 import org.junit.Rule;
 
 /**
@@ -25,7 +25,7 @@ public abstract class AbstractTest extends Asserts {
 
 		this.testClock = new TestClock();
 		CurrentClock.set(testClock);
-		ISOCalendar.setDefaultTimeZone();
+		PlatformTimeZone.setAsDefault();
 	}
 
 	/**

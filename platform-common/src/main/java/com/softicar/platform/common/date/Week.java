@@ -2,6 +2,8 @@ package com.softicar.platform.common.date;
 
 import com.softicar.platform.common.core.exceptions.SofticarDeveloperException;
 import com.softicar.platform.common.string.Padding;
+import java.time.temporal.IsoFields;
+import java.time.temporal.WeekFields;
 
 /**
  * Represents a week.
@@ -27,6 +29,14 @@ public final class Week extends DateItem<Week> {
 	public static Week get(int index) {
 
 		return new Week(index);
+	}
+
+	/**
+	 * Returns the week containing the given day.
+	 */
+	static Week getWithDay(Day day) {
+
+		return get(Math.floorDiv(day.getAbsoluteIndex() - FIRST_MONDAY, DAYS_PER_WEEK));
 	}
 
 	/**
@@ -69,13 +79,14 @@ public final class Week extends DateItem<Week> {
 	// ******************************************************************************** //
 
 	/**
-	 * Returns the year that this week belongs to.
+	 * Returns the year that this week belongs to, which is the year of its
+	 * Thursday.
 	 *
 	 * @return the year of the week
 	 */
 	public Year getYear() {
 
-		return Year.get(ISOCalendar.getYearWithWeek(m_index));
+		return getThursday().getYear();
 	}
 
 	/**
@@ -85,7 +96,7 @@ public final class Week extends DateItem<Week> {
 	 */
 	public int getIndexWithinYear() {
 
-		return ISOCalendar.getWeekIndexWithinYear(m_index);
+		return getThursday().toLocalDate().get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
 	}
 
 	// ******************************************************************************** //
@@ -95,11 +106,12 @@ public final class Week extends DateItem<Week> {
 	/**
 	 * Returns the month of this week.
 	 *
-	 * @return the month containing the most days of this week
+	 * @return the month containing the most days of this week, which is the
+	 *         month of its Thursday
 	 */
 	public Month getMonth() {
 
-		return Month.get(ISOCalendar.getMonthWithWeek(m_index));
+		return getThursday().getMonth();
 	}
 
 	/**
@@ -109,7 +121,7 @@ public final class Week extends DateItem<Week> {
 	 */
 	public int getIndexWithinMonth() {
 
-		return ISOCalendar.getWeekIndexWithinMonth(m_index);
+		return getThursday().toLocalDate().get(WeekFields.ISO.weekOfMonth());
 	}
 
 	// ******************************************************************************** //
@@ -123,8 +135,8 @@ public final class Week extends DateItem<Week> {
 	 */
 	public DateItemRange<Day> getDays() {
 
-		int[] days = ISOCalendar.getFirstAndLastDayOfWeek(m_index);
-		return new DateItemRange<>(Day.get(days[0]), Day.get(days[1]));
+		Day monday = Day.get(m_index * DAYS_PER_WEEK + FIRST_MONDAY);
+		return new DateItemRange<>(monday, monday.getRelative(DAYS_PER_WEEK - 1));
 	}
 
 	/**
@@ -277,4 +289,6 @@ public final class Week extends DateItem<Week> {
 	}
 
 	private final int m_index; // absolute index of this week
+	private static final int DAYS_PER_WEEK = 7;
+	private static final int FIRST_MONDAY = 2; // the index of the first Monday of the year 0, which starts week 0
 }

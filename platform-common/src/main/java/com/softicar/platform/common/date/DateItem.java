@@ -18,6 +18,10 @@ import java.util.Objects;
  */
 public abstract class DateItem<T extends DateItem<T>> implements Comparable<DateItem<T>> {
 
+	static {
+		PlatformTimeZone.setAsDefault();
+	}
+
 	/**
 	 * Returns an absolute index for this date item.
 	 *

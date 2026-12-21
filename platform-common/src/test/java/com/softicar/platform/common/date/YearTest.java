@@ -45,4 +45,21 @@ public class YearTest extends AbstractTest {
 		assertEquals(Day.fromYMD(2007, 12, 30), Year.get(2007).getWeeks().getLast().getSunday());
 		assertEquals(Day.fromYMD(2011, 1, 2), Year.get(2010).getWeeks().getLast().getSunday());
 	}
+
+	@Test
+	public void testGetWeeksOfYearWith53Weeks() {
+
+		DateItemRange<Week> weeks = Year.get(2026).getWeeks();
+
+		assertEquals("2026-W01", weeks.getFirst().toString());
+		assertEquals("2026-W53", weeks.getLast().toString());
+		assertEquals(53, weeks.size());
+	}
+
+	@Test
+	public void testGetDaysOfLeapYear() {
+
+		assertEquals(366, Year.get(2024).getDays().size());
+		assertEquals(365, Year.get(2026).getDays().size());
+	}
 }

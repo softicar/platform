@@ -75,7 +75,7 @@ public final class Year extends DateItem<Year> {
 	 */
 	public Month getMonth(MonthName monthName) {
 
-		return Month.get(ISOCalendar.getMonthOfYear(m_index, monthName.getIndex()));
+		return Month.get(m_index, monthName.getIndex());
 	}
 
 	/**
@@ -101,8 +101,8 @@ public final class Year extends DateItem<Year> {
 	 */
 	public DateItemRange<Week> getWeeks() {
 
-		int weeks[] = ISOCalendar.getFirstAndLastWeekOfYear(m_index);
-		return new DateItemRange<>(Week.get(weeks[0]), Week.get(weeks[1]));
+		// ISO 8601: January 4th is always in the first week, December 28th always in the last
+		return new DateItemRange<>(Day.fromYMD(m_index, 1, 4).getWeek(), Day.fromYMD(m_index, 12, 28).getWeek());
 	}
 
 	// ******************************************************************************** //
@@ -116,8 +116,7 @@ public final class Year extends DateItem<Year> {
 	 */
 	public DateItemRange<Day> getDays() {
 
-		int[] days = ISOCalendar.getFirstAndLastDayOfYear(m_index);
-		return new DateItemRange<>(Day.get(days[0]), Day.get(days[1]));
+		return new DateItemRange<>(Day.fromYMD(m_index, 1, 1), Day.fromYMD(m_index, 12, 31));
 	}
 
 	// ******************************************************************************** //

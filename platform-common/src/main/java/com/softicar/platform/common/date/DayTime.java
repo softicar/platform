@@ -5,8 +5,8 @@ import com.softicar.platform.common.core.i18n.IDisplayString;
 import com.softicar.platform.common.core.i18n.IDisplayable;
 import com.softicar.platform.common.string.Padding;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Date;
@@ -19,7 +19,8 @@ import java.util.Objects;
  */
 public class DayTime implements Comparable<DayTime>, IDisplayable {
 
-	private static final int MAXIMUM_SECONDS = 24 * 3600 - 1;
+	private static final int SECONDS_PER_DAY = 24 * 3600;
+	private static final int MAXIMUM_SECONDS = SECONDS_PER_DAY - 1;
 	private Day day;
 	private int secondsOfDay;
 
@@ -77,7 +78,7 @@ public class DayTime implements Comparable<DayTime>, IDisplayable {
 	 */
 	public DayTime(Date date) {
 
-		init(date);
+		init(date.getTime());
 	}
 
 	private DayTime(Day day, int seconds) {
@@ -97,24 +98,11 @@ public class DayTime implements Comparable<DayTime>, IDisplayable {
 
 	// -------------------- Initialization -------------------- //
 
-	private void init(Date date) {
-
-		Calendar cal = ISOCalendar.getNewCalendar();
-		cal.setTime(date);
-		init(cal);
-	}
-
 	private void init(long millis) {
 
-		Calendar cal = ISOCalendar.getNewCalendar();
-		cal.setTimeInMillis(millis);
-		init(cal);
-	}
-
-	private void init(Calendar cal) {
-
-		this.day = Day.fromYMD(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
-		this.secondsOfDay = 3600 * cal.get(Calendar.HOUR_OF_DAY) + 60 * cal.get(Calendar.MINUTE) + cal.get(Calendar.SECOND);
+		DayTime dayTime = PlatformTimeZone.toDayTime(millis);
+		this.day = dayTime.day;
+		this.secondsOfDay = dayTime.secondsOfDay;
 	}
 
 	// -------------------- Factory Methods -------------------- //
@@ -149,6 +137,23 @@ public class DayTime implements Comparable<DayTime>, IDisplayable {
 	public static DayTime fromInstant(Instant instant) {
 
 		return instant != null? fromMillis(instant.toEpochMilli()) : null;
+	}
+
+	/**
+	 * Creates a new {@link DayTime} object from the specified
+	 * {@link LocalDateTime}, without fractions of seconds.
+	 * <p>
+	 * If the given {@link LocalDateTime} is <i>null</i>, this method returns
+	 * <i>null</i>.
+	 *
+	 * @param localDateTime
+	 *            the {@link LocalDateTime} or <i>null</i>
+	 * @return new {@link DayTime} representing the given
+	 *         {@link LocalDateTime}, or <i>null</i> if <i>null</i> was given
+	 */
+	public static DayTime fromLocalDateTime(LocalDateTime localDateTime) {
+
+		return localDateTime != null? new DayTime(Day.fromLocalDate(localDateTime.toLocalDate()), localDateTime.toLocalTime().toSecondOfDay()) : null;
 	}
 
 	public static DayTime fromMillis(long millis) {
@@ -401,17 +406,14 @@ public class DayTime implements Comparable<DayTime>, IDisplayable {
 		return Instant.ofEpochMilli(toMillis());
 	}
 
+	public LocalDateTime toLocalDateTime() {
+
+		return day.toLocalDate().atStartOfDay().plusSeconds(secondsOfDay);
+	}
+
 	public long toMillis() {
 
-		Calendar cal = ISOCalendar.getNewCalendar();
-		cal.clear();
-		cal.set(Calendar.YEAR, getDay().getYear().getAbsoluteIndex());
-		cal.set(Calendar.MONTH, getDay().getMonth().getIndexWithinYear() - 1);
-		cal.set(Calendar.DAY_OF_MONTH, getDay().getIndexWithinMonth());
-		cal.set(Calendar.HOUR_OF_DAY, getHour());
-		cal.set(Calendar.MINUTE, getMinute());
-		cal.set(Calendar.SECOND, getSecond());
-		return cal.getTimeInMillis();
+		return PlatformTimeZone.toEpochMilli(day, secondsOfDay);
 	}
 
 	// -------------------- Arithmetic -------------------- //
@@ -470,12 +472,12 @@ public class DayTime implements Comparable<DayTime>, IDisplayable {
 
 		if (seconds != 0) {
 			long tmp = secondsOfDay + seconds;
-			int time = (int) (tmp % ISOCalendar.SECONDS_PER_DAY);
-			int days = (int) (tmp / ISOCalendar.SECONDS_PER_DAY);
+			int time = (int) (tmp % SECONDS_PER_DAY);
+			int days = (int) (tmp / SECONDS_PER_DAY);
 			if (time < 0) {
 				// days was rounded towards zero, but we want to round away from zero
 				--days;
-				time += ISOCalendar.SECONDS_PER_DAY;
+				time += SECONDS_PER_DAY;
 			}
 
 			if (days != 0) {

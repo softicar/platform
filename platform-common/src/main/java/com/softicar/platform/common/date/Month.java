@@ -1,6 +1,10 @@
 package com.softicar.platform.common.date;
 
 import com.softicar.platform.common.string.Padding;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
 
 /**
  * Represents a month.
@@ -27,6 +31,19 @@ public final class Month extends DateItem<Month> {
 	public static Month get(int index) {
 
 		return new Month(index);
+	}
+
+	/**
+	 * Returns the specified month of the specified year.
+	 *
+	 * @param year
+	 *            the absolute index of the year
+	 * @param indexWithinYear
+	 *            the index of the month within the year [1,12]
+	 */
+	static Month get(int year, int indexWithinYear) {
+
+		return get(year * MONTHS_PER_YEAR + indexWithinYear - 1);
 	}
 
 	/**
@@ -57,7 +74,7 @@ public final class Month extends DateItem<Month> {
 	 */
 	public Year getYear() {
 
-		return Year.get(ISOCalendar.getYearWithMonth(m_index));
+		return Year.get(Math.floorDiv(m_index, MONTHS_PER_YEAR));
 	}
 
 	/**
@@ -67,7 +84,7 @@ public final class Month extends DateItem<Month> {
 	 */
 	public int getIndexWithinYear() {
 
-		return ISOCalendar.getMonthIndexWithinYear(m_index);
+		return Math.floorMod(m_index, MONTHS_PER_YEAR) + 1;
 	}
 
 	// ******************************************************************************** //
@@ -82,8 +99,10 @@ public final class Month extends DateItem<Month> {
 	 */
 	public DateItemRange<Week> getWeeks() {
 
-		int[] weeks = ISOCalendar.getFirstAndLastWeekOfMonth(m_index);
-		return new DateItemRange<>(Week.get(weeks[0]), Week.get(weeks[1]));
+		LocalDate firstDay = toYearMonth().atDay(1);
+		Week firstWeek = Day.fromLocalDate(firstDay.with(TemporalAdjusters.firstInMonth(DayOfWeek.THURSDAY))).getWeek();
+		Week lastWeek = Day.fromLocalDate(firstDay.with(TemporalAdjusters.lastInMonth(DayOfWeek.THURSDAY))).getWeek();
+		return new DateItemRange<>(firstWeek, lastWeek);
 	}
 
 	// ******************************************************************************** //
@@ -97,8 +116,7 @@ public final class Month extends DateItem<Month> {
 	 */
 	public DateItemRange<Day> getDays() {
 
-		int[] days = ISOCalendar.getFirstAndLastDayOfMonth(m_index);
-		return new DateItemRange<>(Day.get(days[0]), Day.get(days[1]));
+		return new DateItemRange<>(getFirstDayInMonth(), getLastDayInMonth());
 	}
 
 	/**
@@ -108,8 +126,7 @@ public final class Month extends DateItem<Month> {
 	 */
 	public Day getFirstDayInMonth() {
 
-		int day = ISOCalendar.getFirstDayOfMonth(m_index);
-		return Day.get(day);
+		return Day.fromLocalDate(toYearMonth().atDay(1));
 	}
 
 	/**
@@ -119,8 +136,7 @@ public final class Month extends DateItem<Month> {
 	 */
 	public Day getLastDayInMonth() {
 
-		int[] days = ISOCalendar.getFirstAndLastDayOfMonth(m_index);
-		return Day.get(days[1]);
+		return Day.fromLocalDate(toYearMonth().atEndOfMonth());
 	}
 
 	// ******************************************************************************** //
@@ -169,5 +185,11 @@ public final class Month extends DateItem<Month> {
 		m_index = index;
 	}
 
+	private YearMonth toYearMonth() {
+
+		return YearMonth.of(getYear().getAbsoluteIndex(), getIndexWithinYear());
+	}
+
 	private final int m_index; // absolute index of this month
+	private static final int MONTHS_PER_YEAR = 12;
 }

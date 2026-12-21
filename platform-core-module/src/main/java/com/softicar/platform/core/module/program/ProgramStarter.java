@@ -2,7 +2,7 @@ package com.softicar.platform.core.module.program;
 
 import com.softicar.platform.common.code.reference.point.SourceCodeReferencePoints;
 import com.softicar.platform.common.core.exceptions.SofticarUserException;
-import com.softicar.platform.common.date.ISOCalendar;
+import com.softicar.platform.common.date.PlatformTimeZone;
 import com.softicar.platform.core.module.CoreI18n;
 import com.softicar.platform.core.module.log.LogDb;
 import com.softicar.platform.core.module.user.AGUser;
@@ -50,7 +50,7 @@ public class ProgramStarter {
 
 	private void prepareExecution() {
 
-		ISOCalendar.setDefaultTimeZone();
+		PlatformTimeZone.setAsDefault();
 		LogDb.setProcessClass(program.getClass());
 	}
 }

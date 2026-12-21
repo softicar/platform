@@ -17,19 +17,25 @@ import java.util.TimeZone;
  * See the MySQL documentation for more detail.
  * 
  * @author Oliver Richers
+ * @deprecated {@link Day}, {@link Week}, {@link Month} and {@link Year} no
+ *             longer use this class and it will be removed. Use
+ *             {@link java.time.LocalDate} and
+ *             {@link java.time.temporal.IsoFields} instead, and
+ *             {@link PlatformTimeZone} for the time zone.
  */
+@Deprecated
 public class ISOCalendar {
 
 	public static final int SECONDS_PER_DAY = 24 * 3600;
 	public static final Locale LOCALE = Locale.GERMANY;
-	public static final TimeZone TIME_ZONE = TimeZone.getTimeZone("Europe/Sarajevo");
+	public static final TimeZone TIME_ZONE = TimeZone.getTimeZone(PlatformTimeZone.ZONE_ID);
 	static {
 		setDefaultTimeZone();
 	}
 
 	public static void setDefaultTimeZone() {
 
-		TimeZone.setDefault(TIME_ZONE);
+		PlatformTimeZone.setAsDefault();
 	}
 
 	// ******************************************************************************** //

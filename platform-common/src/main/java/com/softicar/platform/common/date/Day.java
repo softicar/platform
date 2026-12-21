@@ -6,7 +6,8 @@ import com.softicar.platform.common.core.i18n.IDisplayable;
 import com.softicar.platform.common.core.locale.CurrentLocale;
 import com.softicar.platform.common.string.Padding;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Date;
 
 /**
@@ -61,7 +62,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public Year getYear() {
 
-		return Year.get(ISOCalendar.getYearWithDay(m_index));
+		return Year.get(toLocalDate().getYear());
 	}
 
 	/**
@@ -72,7 +73,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public int getIndexWithinYear() {
 
-		return ISOCalendar.getDayIndexWithinYear(m_index);
+		return toLocalDate().getDayOfYear();
 	}
 
 	// -------------------------------- MONTH FUNCTIONS -------------------------------- //
@@ -84,7 +85,8 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public Month getMonth() {
 
-		return Month.get(ISOCalendar.getMonthWithDay(m_index));
+		LocalDate date = toLocalDate();
+		return Month.get(date.getYear(), date.getMonthValue());
 	}
 
 	/**
@@ -94,7 +96,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public int getIndexWithinMonth() {
 
-		return ISOCalendar.getDayIndexWithinMonth(m_index);
+		return toLocalDate().getDayOfMonth();
 	}
 
 	// -------------------------------- WEEK FUNCTIONS -------------------------------- //
@@ -106,7 +108,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public Week getWeek() {
 
-		return Week.get(ISOCalendar.getWeekWithDay(m_index));
+		return Week.getWithDay(this);
 	}
 
 	/**
@@ -116,7 +118,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public int getIndexWithinWeek() {
 
-		return ISOCalendar.getDayIndexWithinWeek(m_index);
+		return toLocalDate().getDayOfWeek().getValue();
 	}
 
 	/**
@@ -217,9 +219,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public static Day fromYMD(int year, int month, int day) {
 
-		int absoluteMonth = ISOCalendar.getMonthOfYear(year, month);
-		int absoluteDay = ISOCalendar.getDayOfMonth(absoluteMonth, day);
-		return Day.get(absoluteDay);
+		return fromLocalDate(LocalDate.of(year, 1, 1).plusMonths(month - 1L).plusDays(day - 1L));
 	}
 
 	/**
@@ -240,7 +240,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public static Day fromYMDChecked(int year, int month, int day) {
 
-		if (!ISOCalendar.isValidYMD(year, month, day)) {
+		if (month < 1 || month > 12 || day < 1 || day > YearMonth.of(year, month).lengthOfMonth()) {
 			throw new IllegalDateSpecificationException(year, month, day);
 		}
 		return fromYMD(year, month, day);
@@ -256,6 +256,19 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	}
 
 	/**
+	 * Returns the {@link Day} of the given {@link LocalDate}.
+	 *
+	 * @param date
+	 *            the {@link LocalDate} or <i>null</i>
+	 * @return the matching {@link Day}, or <i>null</i> if <i>null</i> was
+	 *         given
+	 */
+	public static Day fromLocalDate(LocalDate date) {
+
+		return date != null? get(Math.toIntExact(date.toEpochDay() + DAY_INDEX_1970)) : null;
+	}
+
+	/**
 	 * Returns the day represented by the specified date object.
 	 *
 	 * @param millis
@@ -264,9 +277,7 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 	 */
 	public static Day fromMillis(long millis) {
 
-		Calendar cal = ISOCalendar.getNewCalendar();
-		cal.setTimeInMillis(millis);
-		return fromYMD(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
+		return PlatformTimeZone.toDayTime(millis).getDay();
 	}
 
 	/**
@@ -311,17 +322,14 @@ public final class Day extends DateItem<Day> implements IDisplayable {
 
 	// -------------------------------- CONVERTING FUNCTIONS -------------------------------- //
 
+	public LocalDate toLocalDate() {
+
+		return LocalDate.ofEpochDay(m_index - DAY_INDEX_1970);
+	}
+
 	public long toMillis() {
 
-		Calendar cal = ISOCalendar.getNewCalendar();
-		cal.set(Calendar.YEAR, getYear().getAbsoluteIndex());
-		cal.set(Calendar.MONTH, getMonth().getIndexWithinYear() - 1);
-		cal.set(Calendar.DAY_OF_MONTH, getIndexWithinMonth());
-		cal.set(Calendar.HOUR_OF_DAY, 0);
-		cal.set(Calendar.MINUTE, 0);
-		cal.set(Calendar.SECOND, 0);
-		cal.set(Calendar.MILLISECOND, 0);
-		return cal.getTimeInMillis();
+		return PlatformTimeZone.toEpochMilli(this, 0);
 	}
 
 	public DayTime getBegin() {

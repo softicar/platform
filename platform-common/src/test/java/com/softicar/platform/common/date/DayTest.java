@@ -5,6 +5,7 @@ import com.softicar.platform.common.core.clock.TestClock;
 import com.softicar.platform.common.core.interfaces.INullaryVoidFunction;
 import com.softicar.platform.common.testing.AbstractTest;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Date;
 import org.junit.After;
@@ -260,6 +261,10 @@ public class DayTest extends AbstractTest {
 		assertDay("2001-02-28", Day.fromYMD(2001, 2, 28));
 		assertDay("2001-02-28", Day.fromYMD(2001, 3, 0));
 		assertDay("2001-03-01", Day.fromYMD(2001, 2, 29));
+
+		// overflow and underflow of months
+		assertDay("2002-01-01", Day.fromYMD(2001, 13, 1));
+		assertDay("2000-11-01", Day.fromYMD(2001, -1, 1));
 	}
 
 	@Test
@@ -297,6 +302,47 @@ public class DayTest extends AbstractTest {
 		// illegal leap days
 		assertThrows(() -> Day.fromYMDChecked(1900, 2, 29), IllegalDateSpecificationException.class);
 		assertThrows(() -> Day.fromYMDChecked(2001, 2, 29), IllegalDateSpecificationException.class);
+	}
+
+	@Test
+	public void testGetAbsoluteIndexEqualsMysqlToDays() {
+
+		assertEquals(584388, Day.fromYMD(1600, 1, 1).getAbsoluteIndex());
+		assertEquals(719528, Day.fromYMD(1970, 1, 1).getAbsoluteIndex());
+		assertEquals(730485, Day.fromYMD(2000, 1, 1).getAbsoluteIndex());
+		assertEquals(740336, Day.fromYMD(2026, 12, 21).getAbsoluteIndex());
+	}
+
+	@Test
+	public void testToLocalDate() {
+
+		assertEquals(LocalDate.of(2009, 8, 6), sixthOfAugust2009.toLocalDate());
+		assertEquals(LocalDate.of(0, 1, 1), firstDay.toLocalDate());
+	}
+
+	@Test
+	public void testFromLocalDate() {
+
+		assertEquals(sixthOfAugust2009, Day.fromLocalDate(LocalDate.of(2009, 8, 6)));
+		assertEquals(firstDay, Day.fromLocalDate(LocalDate.of(0, 1, 1)));
+		assertNull(Day.fromLocalDate(null));
+	}
+
+	@Test
+	public void testFromDateAndToMillisLikeJdbcBeforeGregorianCalendar() {
+
+		// JDBC drivers, e.g. the one of MariaDB, use the Julian calendar before 1582-10-15, like java.sql.Date
+		assertDay("0001-01-01", Day.fromDate(java.sql.Date.valueOf("0001-01-01")));
+		assertDay("1500-03-01", Day.fromDate(java.sql.Date.valueOf("1500-03-01")));
+		assertEquals(java.sql.Date.valueOf("1500-03-01").getTime(), Day.fromYMD(1500, 3, 1).toMillis());
+	}
+
+	@Test
+	public void testFromDateAndToMillisLikeJdbcBeforeStandardTime() {
+
+		// JDBC drivers, e.g. the one of MariaDB, ignore the local mean time of Europe/Sarajevo before 1884, like java.sql.Date
+		assertDay("1850-01-01", Day.fromDate(java.sql.Date.valueOf("1850-01-01")));
+		assertEquals(java.sql.Date.valueOf("1850-01-01").getTime(), Day.fromYMD(1850, 1, 1).toMillis());
 	}
 
 	private void assertDay(String expectedDay, Day actualDay) {

@@ -1,13 +1,13 @@
 package com.softicar.platform.core.module.web.service.environment;
 
-import com.softicar.platform.common.date.ISOCalendar;
+import com.softicar.platform.common.date.PlatformTimeZone;
 
 public class WebServiceDefaultEnvironment implements IWebServiceEnvironment {
 
 	@Override
 	public void setupEnvironment() {
 
-		ISOCalendar.setDefaultTimeZone();
+		PlatformTimeZone.setAsDefault();
 	}
 
 	@Override

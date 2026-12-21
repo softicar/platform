@@ -3,7 +3,9 @@ package com.softicar.platform.common.date;
 import com.softicar.platform.common.core.clock.CurrentClock;
 import com.softicar.platform.common.core.clock.TestClock;
 import com.softicar.platform.common.testing.AbstractTest;
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -349,6 +351,72 @@ public class DayTimeTest extends AbstractTest {
 
 		Day day = Day.fromYMD(2015, 9, 28);
 		assertEquals(new DayTime(day, new Time(123)).hashCode(), new DayTime(day, new Time(123)).hashCode());
+	}
+
+	@Test
+	public void testToInstantInSummerAndWinterTime() {
+
+		assertEquals(Instant.parse("2026-07-01T10:00:00Z"), DayTime.fromYMD_HMS(2026, 7, 1, 12, 0, 0).toInstant());
+		assertEquals(Instant.parse("2026-12-21T11:00:00Z"), DayTime.fromYMD_HMS(2026, 12, 21, 12, 0, 0).toInstant());
+	}
+
+	@Test
+	public void testToInstantInEuropeSarajevo() {
+
+		// unlike Germany, Yugoslavia had no summer time in 1981
+		assertEquals(Instant.parse("1981-07-01T11:00:00Z"), DayTime.fromYMD_HMS(1981, 7, 1, 12, 0, 0).toInstant());
+	}
+
+	@Test
+	public void testToInstantInGap() {
+
+		// 02:30 does not exist on 2026-03-29 and moves forward by the gap of one hour
+		assertEquals(Instant.parse("2026-03-29T01:30:00Z"), DayTime.fromYMD_HMS(2026, 3, 29, 2, 30, 0).toInstant());
+	}
+
+	@Test
+	public void testToInstantInOverlap() {
+
+		// 02:30 exists twice on 2026-10-25, the later one is taken
+		assertEquals(Instant.parse("2026-10-25T01:30:00Z"), DayTime.fromYMD_HMS(2026, 10, 25, 2, 30, 0).toInstant());
+	}
+
+	@Test
+	public void testFromInstantInOverlap() {
+
+		assertEquals("2026-10-25 02:30:00", DayTime.fromInstant(Instant.parse("2026-10-25T00:30:00Z")).toString());
+		assertEquals("2026-10-25 02:30:00", DayTime.fromInstant(Instant.parse("2026-10-25T01:30:00Z")).toString());
+	}
+
+	@Test
+	public void testFromDateAndToMillisLikeJdbcBeforeGregorianCalendar() {
+
+		// JDBC drivers, e.g. the one of MariaDB, use the Julian calendar before 1582-10-15, like java.sql.Timestamp
+		assertEquals("1500-03-01 12:34:56", DayTime.fromDate(Timestamp.valueOf("1500-03-01 12:34:56")).toString());
+		assertEquals(Timestamp.valueOf("1500-03-01 12:34:56").getTime(), DayTime.fromYMD_HMS(1500, 3, 1, 12, 34, 56).toMillis());
+	}
+
+	@Test
+	public void testFromDateAndToMillisLikeJdbcBeforeStandardTime() {
+
+		// JDBC drivers, e.g. the one of MariaDB, ignore the local mean time of Europe/Sarajevo before 1884, like java.sql.Timestamp
+		assertEquals("1850-01-01 12:34:56", DayTime.fromDate(Timestamp.valueOf("1850-01-01 12:34:56")).toString());
+		assertEquals(Timestamp.valueOf("1850-01-01 12:34:56").getTime(), DayTime.fromYMD_HMS(1850, 1, 1, 12, 34, 56).toMillis());
+	}
+
+	@Test
+	public void testToLocalDateTime() {
+
+		assertEquals(LocalDateTime.of(2014, 1, 1, 12, 34, 56), new DayTime(SOME_DAY, 12, 34, 56).toLocalDateTime());
+		// the public constructor accepts hours beyond 23
+		assertEquals(LocalDateTime.of(2014, 1, 2, 1, 0, 0), new DayTime(SOME_DAY, 25, 0, 0).toLocalDateTime());
+	}
+
+	@Test
+	public void testFromLocalDateTime() {
+
+		assertEquals(new DayTime(SOME_DAY, 12, 34, 56), DayTime.fromLocalDateTime(LocalDateTime.of(2014, 1, 1, 12, 34, 56, 789_000_000)));
+		assertNull(DayTime.fromLocalDateTime(null));
 	}
 
 	private long currentTimeMillisWithSecondsAccuracy() {
