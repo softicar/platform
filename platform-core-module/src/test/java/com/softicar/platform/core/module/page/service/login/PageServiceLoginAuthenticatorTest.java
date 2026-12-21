@@ -2,6 +2,9 @@ package com.softicar.platform.core.module.page.service.login;
 
 import com.softicar.platform.ajax.request.IAjaxRequest;
 import com.softicar.platform.common.date.DayTime;
+import com.softicar.platform.common.security.crypt.Apr1Crypt;
+import com.softicar.platform.common.security.crypt.Bcrypt;
+import com.softicar.platform.common.security.crypt.UnixCrypt;
 import com.softicar.platform.core.module.AGCoreModuleInstance;
 import com.softicar.platform.core.module.CorePermissions;
 import com.softicar.platform.core.module.maintenance.state.AGMaintenanceStateEnum;
@@ -11,6 +14,7 @@ import com.softicar.platform.core.module.user.login.AGUserLoginLog;
 import com.softicar.platform.core.module.user.login.failure.AGUserLoginFailureLog;
 import com.softicar.platform.core.module.user.login.failure.type.AGUserLoginFailureTypeEnum;
 import com.softicar.platform.core.module.user.password.AGUserPassword;
+import com.softicar.platform.core.module.user.password.algorithm.AGUserPasswordAlgorithmEnum;
 import com.softicar.platform.core.module.user.rule.ip.AGUserAllowedIpRule;
 import com.softicar.platform.db.runtime.test.AbstractDbTest;
 import jakarta.servlet.http.HttpServletRequest;
@@ -117,6 +121,55 @@ public class PageServiceLoginAuthenticatorTest extends AbstractDbTest implements
 	}
 
 	@Test
+	public void testWithLegacyUnixCryptPassword() {
+
+		password.setAlgorithm(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord()).setEncryptedPassword(UnixCrypt.encryptPassword(PASSWORD)).save();
+
+		assertSame(user, authenticate(USERNAME, PASSWORD));
+
+		assertLoginLog(user, password);
+		assertBcryptHash(password, PASSWORD);
+	}
+
+	@Test
+	public void testWithLegacyApr1Password() {
+
+		password.setAlgorithm(AGUserPasswordAlgorithmEnum.APR_1.getRecord()).setEncryptedPassword(Apr1Crypt.encryptPassword(PASSWORD)).save();
+
+		assertSame(user, authenticate(USERNAME, PASSWORD));
+
+		assertLoginLog(user, password);
+		assertBcryptHash(password, PASSWORD);
+	}
+
+	@Test
+	public void testWithLegacyPasswordAndWrongPassword() {
+
+		String legacyHash = UnixCrypt.encryptPassword(PASSWORD);
+		password.setAlgorithm(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord()).setEncryptedPassword(legacyHash).save();
+
+		assertException(PageServiceLoginExceptionWrongUsernameOrPassword.class, () -> authenticate(USERNAME, "wrong"));
+
+		assertTrue(password.reload());
+		assertEquals(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord(), password.getAlgorithm());
+		assertEquals(legacyHash, password.getEncryptedPassword());
+	}
+
+	@Test
+	public void testWithLegacyPasswordAndInactiveUser() {
+
+		String legacyHash = UnixCrypt.encryptPassword(PASSWORD);
+		password.setAlgorithm(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord()).setEncryptedPassword(legacyHash).save();
+		user.setActive(false).save();
+
+		assertException(PageServiceLoginExceptionWrongUsernameOrPassword.class, () -> authenticate(USERNAME, PASSWORD));
+
+		assertTrue(password.reload());
+		assertEquals(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord(), password.getAlgorithm());
+		assertEquals(legacyHash, password.getEncryptedPassword());
+	}
+
+	@Test
 	public void testDuringMaintenance() {
 
 		insertMaintenanceWindow(DayTime.now(), DayTime.now(), AGMaintenanceStateEnum.IN_PROGRESS);
@@ -147,6 +200,13 @@ public class PageServiceLoginAuthenticatorTest extends AbstractDbTest implements
 		assertEquals(username, failureLog.getUsername());
 		assertEquals(CLIENT_ADDRESS, failureLog.getServerIpAddress());
 		assertEquals(DayTime.now(), failureLog.getLoginAt());
+	}
+
+	private static void assertBcryptHash(AGUserPassword password, String clearTextPassword) {
+
+		assertTrue(password.reload());
+		assertEquals(AGUserPasswordAlgorithmEnum.BCRYPT.getRecord(), password.getAlgorithm());
+		assertTrue(Bcrypt.verifyPassword(clearTextPassword, password.getEncryptedPassword()));
 	}
 
 	private static void assertLoginLog(AGUser user, AGUserPassword password) {

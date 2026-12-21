@@ -123,6 +123,7 @@ class PageServiceLoginAuthenticator {
 		// create login log
 		logLogin(user, activePassword);
 		updatePasswordPolicyCompliance(password, activePassword);
+		activePassword.rehashIfLegacy(password);
 
 		return user;
 	}

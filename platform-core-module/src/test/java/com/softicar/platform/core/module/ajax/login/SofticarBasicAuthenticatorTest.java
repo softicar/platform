@@ -6,6 +6,8 @@ import com.softicar.platform.common.core.i18n.CurrentLanguageTranslator;
 import com.softicar.platform.common.core.i18n.ILanguageTranslator;
 import com.softicar.platform.common.core.i18n.LanguageEnum;
 import com.softicar.platform.common.core.i18n.key.II18nKey;
+import com.softicar.platform.common.security.crypt.Bcrypt;
+import com.softicar.platform.common.security.crypt.UnixCrypt;
 import com.softicar.platform.common.string.charset.Charsets;
 import com.softicar.platform.common.string.unicode.Utf8Convering;
 import com.softicar.platform.core.module.CoreI18n;
@@ -15,6 +17,7 @@ import com.softicar.platform.core.module.user.login.AGUserLoginLog;
 import com.softicar.platform.core.module.user.login.failure.AGUserLoginFailureLog;
 import com.softicar.platform.core.module.user.login.failure.type.AGUserLoginFailureTypeEnum;
 import com.softicar.platform.core.module.user.password.AGUserPassword;
+import com.softicar.platform.core.module.user.password.algorithm.AGUserPasswordAlgorithmEnum;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -104,6 +107,21 @@ public class SofticarBasicAuthenticatorTest extends AbstractCoreTest {
 		assertEquals(1, failureLogs.size());
 		assertEquals(AGUserLoginFailureTypeEnum.WRONG_PASSWORD.getRecord(), failureLogs.get(0).getType());
 		assertEquals("foo", failureLogs.get(0).getUsername());
+	}
+
+	@Test
+	public void testCorrectLoginWithLegacyPassword() {
+
+		this.user = insertUserWithPassword("foo", "bar");
+		AGUserPassword password = AGUserPassword.getActive(user);
+		password.setAlgorithm(AGUserPasswordAlgorithmEnum.UNIX_CRYPT.getRecord()).setEncryptedPassword(UnixCrypt.encryptPassword("bar")).save();
+		executeAuthentication("foo:bar");
+
+		assertSame(user, authenticatedUser);
+		assertTrue(failureLogs.isEmpty());
+		assertTrue(password.reload());
+		assertEquals(AGUserPasswordAlgorithmEnum.BCRYPT.getRecord(), password.getAlgorithm());
+		assertTrue(Bcrypt.verifyPassword("bar", password.getEncryptedPassword()));
 	}
 
 	@Test
