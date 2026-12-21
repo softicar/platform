@@ -7,6 +7,7 @@ import com.softicar.platform.core.module.daemon.DaemonProperties;
 import com.softicar.platform.core.module.daemon.IDaemon;
 import com.softicar.platform.core.module.daemon.IDaemonDefinition;
 import com.softicar.platform.core.module.daemon.watched.runnable.WatchedDaemonRunnableManager;
+import com.softicar.platform.core.module.user.CurrentUserContext;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -35,6 +36,9 @@ public class DaemonWatchdog implements Runnable {
 
 	@Override
 	public void run() {
+
+		// the daemons shall not act as the user who started this thread, e.g. via the watchdog page
+		CurrentUserContext.reset();
 
 		try {
 			log("Entering main loop.");

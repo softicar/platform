@@ -1,6 +1,7 @@
 package com.softicar.platform.common.core.singleton;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Holds the currently active {@link SingletonSet} of the current
@@ -14,12 +15,31 @@ public class CurrentSingletonSet {
 
 	/**
 	 * Returns the currently active {@link SingletonSet}.
+	 * <p>
+	 * If the current {@link Thread} has no {@link SingletonSet}, a new one is
+	 * created and set.
 	 *
 	 * @return the current {@link SingletonSet} (never null)
 	 */
 	public static SingletonSet get() {
 
-		return INSTANCE.get();
+		SingletonSet singletonSet = INSTANCE.get();
+		if (singletonSet == null) {
+			singletonSet = new SingletonSet();
+			INSTANCE.set(singletonSet);
+		}
+		return singletonSet;
+	}
+
+	/**
+	 * Returns the currently active {@link SingletonSet}, without creating one.
+	 *
+	 * @return the current {@link SingletonSet}, if the current {@link Thread}
+	 *         has one
+	 */
+	public static Optional<SingletonSet> getIfPresent() {
+
+		return Optional.ofNullable(INSTANCE.get());
 	}
 
 	/**

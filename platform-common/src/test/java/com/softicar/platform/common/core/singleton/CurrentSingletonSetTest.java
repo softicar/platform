@@ -1,6 +1,7 @@
 package com.softicar.platform.common.core.singleton;
 
 import com.softicar.platform.common.core.threading.Threads;
+import com.softicar.platform.common.testing.IsolatedThreadRunner;
 import java.util.function.UnaryOperator;
 import org.junit.Test;
 
@@ -26,6 +27,65 @@ public class CurrentSingletonSetTest extends AbstractSingletonTest {
 	}
 
 	@Test
+	public void testGetIfPresent() {
+
+		assertSame(singletonSet, CurrentSingletonSet.getIfPresent().get());
+	}
+
+	@Test
+	public void testGetIfPresentWithoutSingletonSet() {
+
+		IsolatedThreadRunner.run(() -> {
+			assertTrue(CurrentSingletonSet.getIfPresent().isEmpty());
+			assertTrue(CurrentSingletonSet.getIfPresent().isEmpty());
+		});
+	}
+
+	@Test
+	public void testGetWithoutSingletonSet() {
+
+		IsolatedThreadRunner.run(() -> {
+			SingletonSet created = CurrentSingletonSet.get();
+			assertSame(created, CurrentSingletonSet.get());
+			assertSame(created, CurrentSingletonSet.getIfPresent().get());
+		});
+	}
+
+	@Test
+	public void testRemove() {
+
+		CurrentSingletonSet.remove();
+
+		assertTrue(CurrentSingletonSet.getIfPresent().isEmpty());
+	}
+
+	@Test
+	public void testChildThreadOfThreadWithoutSingletonSet() {
+
+		IsolatedThreadRunner.run(() -> {
+			// looking for a singleton set must not give child threads one
+			CurrentSingletonSet.getIfPresent();
+
+			ChildRunnable runnable = new ChildRunnable().runAndJoin();
+
+			assertFalse(runnable.hadSingletonSet());
+		});
+	}
+
+	@Test
+	public void testChildThreadOfThreadWithRemovedSingletonSet() {
+
+		IsolatedThreadRunner.run(() -> {
+			singleton.set(X);
+			CurrentSingletonSet.remove();
+
+			ChildRunnable runnable = new ChildRunnable().runAndJoin();
+
+			assertFalse(runnable.hadSingletonSet());
+		});
+	}
+
+	@Test
 	public void testWithIdentityInheritOperatorAndChildThread() {
 
 		singleton.setInheritOperator(UnaryOperator.identity());
@@ -40,11 +100,18 @@ public class CurrentSingletonSetTest extends AbstractSingletonTest {
 	private static class ChildRunnable implements Runnable {
 
 		private volatile SingletonSet singletonSet;
+		private volatile boolean hadSingletonSet;
 
 		@Override
 		public void run() {
 
+			this.hadSingletonSet = CurrentSingletonSet.getIfPresent().isPresent();
 			this.singletonSet = CurrentSingletonSet.get();
+		}
+
+		public boolean hadSingletonSet() {
+
+			return hadSingletonSet;
 		}
 
 		public SingletonSet getSingletonSet() {

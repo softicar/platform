@@ -1,6 +1,13 @@
 package com.softicar.platform.ajax.framework.listener;
 
+import com.softicar.platform.common.core.i18n.LanguageEnum;
+import com.softicar.platform.common.core.locale.CurrentLocale;
+import com.softicar.platform.common.core.locale.Locale;
+import com.softicar.platform.common.core.singleton.CurrentSingletonSet;
+import com.softicar.platform.common.core.singleton.SingletonSet;
+import com.softicar.platform.common.core.singleton.SingletonSetScope;
 import com.softicar.platform.common.testing.Asserts;
+import com.softicar.platform.common.testing.IsolatedThreadRunner;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionEvent;
@@ -68,6 +75,50 @@ public class AjaxSessionListenerTest extends Asserts {
 		listener.sessionDestroyed(new HttpSessionEvent(session));
 
 		assertTrue(getSessions().isEmpty());
+	}
+
+	@Test
+	public void testEventsOutsideOfRequestsLeaveNoSingletonSet() {
+
+		HttpSession session = createSession("A");
+
+		// e.g. the thread of the container which destroys expired sessions
+		IsolatedThreadRunner.run(() -> {
+			for (Runnable event: createAllEvents(session)) {
+				event.run();
+				assertTrue(CurrentSingletonSet.getIfPresent().isEmpty());
+			}
+		});
+	}
+
+	@Test
+	public void testEventsDuringRequestKeepSingletonSetOfRequest() {
+
+		HttpSession session = createSession("A");
+
+		IsolatedThreadRunner.run(() -> {
+			try (var requestScope = new SingletonSetScope()) {
+				SingletonSet requestSet = CurrentSingletonSet.get();
+				CurrentLocale.set(new Locale().setLanguage(LanguageEnum.GERMAN));
+
+				for (Runnable event: createAllEvents(session)) {
+					event.run();
+					assertSame(requestSet, CurrentSingletonSet.getIfPresent().get());
+					assertEquals(LanguageEnum.GERMAN, CurrentLocale.get().getLanguage());
+				}
+			}
+		});
+	}
+
+	private List<Runnable> createAllEvents(HttpSession session) {
+
+		return List
+			.of(//
+				() -> listener.sessionCreated(new HttpSessionEvent(session)),
+				() -> listener.sessionIdChanged(new HttpSessionEvent(session), "B"),
+				() -> listener.sessionWillPassivate(new HttpSessionEvent(session)),
+				() -> listener.sessionDidActivate(new HttpSessionEvent(session)),
+				() -> listener.sessionDestroyed(new HttpSessionEvent(session)));
 	}
 
 	private List<HttpSession> getSessions() {

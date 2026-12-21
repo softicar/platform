@@ -6,7 +6,9 @@ import java.util.ArrayList;
  * This class can be used to control {@link CurrentSingletonSet}.
  * <p>
  * This class should only be used in a try block to ensure proper restoration of
- * the original value of {@link CurrentSingletonSet}.
+ * the original value of {@link CurrentSingletonSet}. If the current
+ * {@link Thread} had no {@link SingletonSet} before, it has none afterwards
+ * either, so that pooled threads keep no state between their tasks.
  *
  * @author Oliver Richers
  */
@@ -21,7 +23,7 @@ public class SingletonSetScope implements AutoCloseable {
 	 */
 	public SingletonSetScope() {
 
-		this(new SingletonSet(CurrentSingletonSet.get()));
+		this(new SingletonSet(CurrentSingletonSet.getIfPresent().orElse(null)));
 	}
 
 	/**
@@ -33,13 +35,14 @@ public class SingletonSetScope implements AutoCloseable {
 	public SingletonSetScope(SingletonSet singletonSet) {
 
 		this.singletonSet = singletonSet;
-		this.originalSet = CurrentSingletonSet.get();
+		this.originalSet = CurrentSingletonSet.getIfPresent().orElse(null);
 
 		CurrentSingletonSet.set(singletonSet);
 	}
 
 	/**
-	 * Restores the originally active {@link SingletonSet}.
+	 * Restores the originally active {@link SingletonSet}, or removes the
+	 * current {@link SingletonSet} if there was none.
 	 */
 	@Override
 	public void close() {
@@ -47,7 +50,11 @@ public class SingletonSetScope implements AutoCloseable {
 		// copying singletons to prevent potential concurrent modification
 		new ArrayList<>(singletonSet.getSingletons()).forEach(this::callCloseHandler);
 
-		CurrentSingletonSet.set(originalSet);
+		if (originalSet != null) {
+			CurrentSingletonSet.set(originalSet);
+		} else {
+			CurrentSingletonSet.remove();
+		}
 	}
 
 	private <T> void callCloseHandler(Singleton<T> singleton) {

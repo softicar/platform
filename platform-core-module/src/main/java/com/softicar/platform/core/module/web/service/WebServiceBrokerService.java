@@ -7,6 +7,7 @@ import com.softicar.platform.common.core.singleton.SingletonSetScope;
 import com.softicar.platform.common.web.service.IWebService;
 import com.softicar.platform.common.web.service.IWebServiceFactory;
 import com.softicar.platform.core.module.log.LogDb;
+import com.softicar.platform.core.module.user.CurrentUserContext;
 import com.softicar.platform.core.module.web.service.environment.IWebServiceEnvironment;
 import com.softicar.platform.core.module.web.service.environment.WebServiceDefaultEnvironment;
 import java.util.Collection;
@@ -57,6 +58,9 @@ public class WebServiceBrokerService implements IWebService {
 
 		WebServiceSecurityHeaders.apply(response);
 		try (SingletonSetScope scope = new SingletonSetScope()) {
+			// never act as another user, e.g. one this thread inherited from the thread that created it
+			CurrentUserContext.reset();
+
 			// get service id
 			var serviceUuid = new WebServiceUuidFetcher(request).getServiceUuidOrThrow();
 
