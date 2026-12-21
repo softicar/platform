@@ -74,6 +74,8 @@ class PageServiceLoginExecutor {
 
 	private void login(AGUser user) {
 
+		// prevent session fixation: an ID known before login must not identify the logged-in session
+		request.getHttpRequest().changeSessionId();
 		new AjaxSessionAttributeManager(session).setInstance(SofticarAjaxSession.class, createSession(user));
 
 		CurrentUser.set(user);

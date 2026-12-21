@@ -11,16 +11,20 @@ import jakarta.servlet.annotation.WebListener;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionActivationListener;
 import jakarta.servlet.http.HttpSessionEvent;
+import jakarta.servlet.http.HttpSessionIdListener;
 import jakarta.servlet.http.HttpSessionListener;
 
 /**
  * This class listens to session events and puts the session on creation and/or
  * activation into a map. This map is saved as attribute of the ServletContext.
+ * <p>
+ * The map is keyed by session ID. When the ID of a session changes, e.g. upon
+ * login, the session is moved to its new key.
  *
  * @author Oliver Richers
  */
 @WebListener
-public class AjaxSessionListener implements HttpSessionListener, HttpSessionActivationListener, Serializable {
+public class AjaxSessionListener implements HttpSessionListener, HttpSessionIdListener, HttpSessionActivationListener, Serializable {
 
 	private static final String ATTRIBUTE_NAME = AjaxSessionListener.class.getCanonicalName();
 
@@ -43,6 +47,20 @@ public class AjaxSessionListener implements HttpSessionListener, HttpSessionActi
 		HttpSession session = sessionEvent.getSession();
 		Log.finfo("SESSION DESTROYED: %s", session.getId());
 		removeSessionFromMap(session);
+	}
+
+	@Override
+	public void sessionIdChanged(HttpSessionEvent sessionEvent, String oldSessionId) {
+
+		HttpSession session = sessionEvent.getSession();
+		// the new ID is not logged, since it authenticates the user from now on
+		Log.finfo("SESSION ID CHANGED: %s", oldSessionId);
+		ServletContext context = session.getServletContext();
+		synchronized (context) {
+			Map<String, HttpSession> sessionMap = getSessionMap(context);
+			sessionMap.remove(oldSessionId);
+			sessionMap.put(session.getId(), session);
+		}
 	}
 
 	@Override

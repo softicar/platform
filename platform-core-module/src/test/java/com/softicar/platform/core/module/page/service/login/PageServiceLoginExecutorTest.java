@@ -22,6 +22,7 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 	private static final String OTHER_USERNAME = "jane.doe";
 	private static final String PASSWORD = "secure";
 	private final SimpleHttpSession session;
+	private final HttpServletRequest httpRequest;
 	private final PageServiceLoginExecutor executor;
 	private final AGUser user;
 	private final AGUser otherUser;
@@ -30,10 +31,12 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 
 		this.session = new SimpleHttpSession("");
 
+		this.httpRequest = Mockito.mock(HttpServletRequest.class);
+		Mockito.when(httpRequest.getRemoteAddr()).thenReturn("1.2.3.4");
+
 		var request = Mockito.mock(IAjaxRequest.class);
 		Mockito.when(request.getHttpSession()).thenReturn(session);
-		Mockito.when(request.getHttpRequest()).thenReturn(Mockito.mock(HttpServletRequest.class));
-		Mockito.when(request.getHttpRequest().getRemoteAddr()).thenReturn("1.2.3.4");
+		Mockito.when(request.getHttpRequest()).thenReturn(httpRequest);
 		this.executor = new PageServiceLoginExecutor(request);
 
 		this.user = insertUser("John", "Doe", USERNAME);
@@ -51,7 +54,16 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 
 		assertTrue(challenge.isEmpty());
 		assertLoggedIn(user);
+		assertSessionIdChanged();
 		assertEquals(0, AGBufferedEmail.TABLE.countAll());
+	}
+
+	@Test
+	public void testExecuteLoginWithWrongPassword() {
+
+		assertException(PageServiceLoginExceptionWrongUsernameOrPassword.class, () -> executor.executeLogin(USERNAME, "wrong", 1));
+		assertNotLoggedIn();
+		assertSessionIdNotChanged();
 	}
 
 	@Test
@@ -63,6 +75,7 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 
 		assertSame(user, challenge.getUser());
 		assertNotLoggedIn();
+		assertSessionIdNotChanged();
 		assertNotNull(getOneTimePasswordSentTo(user));
 	}
 
@@ -85,6 +98,7 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 		executor.completeLogin(challenge, getOneTimePasswordSentTo(user));
 
 		assertLoggedIn(user);
+		assertSessionIdChanged();
 	}
 
 	@Test
@@ -95,6 +109,7 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 
 		assertException(PageServiceLoginExceptionWrongOneTimePassword.class, () -> executor.completeLogin(challenge, "wrong"));
 		assertNotLoggedIn();
+		assertSessionIdNotChanged();
 
 		// the one-time password must be invalidated after the first attempt
 		assertException(PageServiceLoginExceptionWrongOneTimePassword.class, () -> executor.completeLogin(challenge, getOneTimePasswordSentTo(user)));
@@ -155,5 +170,15 @@ public class PageServiceLoginExecutorTest extends AbstractCoreTest {
 	private void assertNotLoggedIn() {
 
 		assertTrue(SofticarAjaxSession.getInstance(session).isEmpty());
+	}
+
+	private void assertSessionIdChanged() {
+
+		Mockito.verify(httpRequest).changeSessionId();
+	}
+
+	private void assertSessionIdNotChanged() {
+
+		Mockito.verify(httpRequest, Mockito.never()).changeSessionId();
 	}
 }

@@ -302,7 +302,13 @@ public class SimpleServletRequest implements HttpServletRequest {
 	@Override
 	public String changeSessionId() {
 
-		throw new UnsupportedOperationException();
+		if (session == null) {
+			throw new IllegalStateException("There is no session associated with this request.");
+		} else if (session instanceof SimpleHttpSession simpleSession) {
+			return simpleSession.changeId();
+		} else {
+			throw new UnsupportedOperationException("Cannot change the ID of a session of type %s.".formatted(session.getClass().getName()));
+		}
 	}
 
 	// -------------------- attributes -------------------- //

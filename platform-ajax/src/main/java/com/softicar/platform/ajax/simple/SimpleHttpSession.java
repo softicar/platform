@@ -4,12 +4,13 @@ import com.softicar.platform.common.container.iterator.IteratorEnumeration;
 import java.util.Enumeration;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.UUID;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpSession;
 
 public class SimpleHttpSession implements HttpSession {
 
-	private final String id;
+	private String id;
 	private final Map<String, Object> attributes;
 	private final long creationTime;
 	private int maxInactiveInterval;
@@ -25,6 +26,17 @@ public class SimpleHttpSession implements HttpSession {
 	@Override
 	public String getId() {
 
+		return id;
+	}
+
+	/**
+	 * Replaces the ID of this session with a new random ID.
+	 *
+	 * @return the new ID (never <i>null</i>)
+	 */
+	String changeId() {
+
+		this.id = UUID.randomUUID().toString();
 		return id;
 	}
 

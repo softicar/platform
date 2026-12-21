@@ -103,8 +103,10 @@ public class SofticarAjaxLoginExecutor {
 
 	private SofticarAjaxSession createAndAttachAjaxSession(AGUser user) {
 
-		return new AjaxSessionAttributeManager(request.getSession())//
-			.getOrAddInstance(SofticarAjaxSession.class, () -> createSession(request, user));
+		var attributeManager = new AjaxSessionAttributeManager(request.getSession());
+		// prevent session fixation: an ID known before login must not identify the logged-in session
+		request.changeSessionId();
+		return attributeManager.getOrAddInstance(SofticarAjaxSession.class, () -> createSession(request, user));
 	}
 
 	private SofticarAjaxSession createSession(HttpServletRequest request, AGUser user) {

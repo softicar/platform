@@ -76,6 +76,23 @@ public class PageServiceLoginDivTest extends AbstractDbTest implements IAjaxSele
 	}
 
 	@Test
+	public void testSessionContinuesAfterLogin() {
+
+		send(CoreTestMarker.PAGE_SERVICE_LOGIN_USER_INPUT, LOGIN_USER);
+		send(CoreTestMarker.PAGE_SERVICE_LOGIN_PASSWORD_INPUT, LOGIN_PASSWORD);
+		click(CoreTestMarker.PAGE_SERVICE_LOGIN_LOGIN_BUTTON);
+		waitForServer();
+		assertLoginSuccess();
+
+		// the login changed the session ID, so this request only succeeds if the browser sends the new session cookie
+		click(CoreTestMarker.PAGE_HEADER_USER_POPOVER_BUTTON);
+		waitForServer();
+
+		assertFalse(isSessionTimeoutDivDisplayed());
+		findNodeOrFail(CoreTestMarker.PAGE_HEADER_USER_POPOVER);
+	}
+
+	@Test
 	public void testWithValidUserAndPasswordAndEnterOnUserInput() {
 
 		send(CoreTestMarker.PAGE_SERVICE_LOGIN_USER_INPUT, LOGIN_USER);
