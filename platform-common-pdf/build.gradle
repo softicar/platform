@@ -6,4 +6,6 @@ dependencies {
 	// used by pdfbox to render various embedded image formats
 	implementation libs.jai.imageio.jpeg2000
 	implementation libs.imageio.jpeg
+
+	testImplementation testFixtures(project(':platform-common'))
 }

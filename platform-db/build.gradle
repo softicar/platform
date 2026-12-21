@@ -1,7 +1,11 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	api project(':platform-common')
 
 	implementation libs.h2
 	implementation libs.hikaricp
 	implementation libs.commons.collections4
+
+	testFixturesApi testFixtures(project(':platform-common'))
 }

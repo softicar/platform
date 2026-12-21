@@ -1,8 +1,11 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	api project(':platform-common')
-	api libs.junit
 	api libs.gson
 	
 	implementation libs.guava
 	implementation libs.classgraph
+
+	testFixturesApi testFixtures(project(':platform-common'))
 }

@@ -1,3 +1,5 @@
 dependencies {
 	api project(':platform-workflow-module')
+
+	testImplementation testFixtures(project(':platform-core-module'))
 }

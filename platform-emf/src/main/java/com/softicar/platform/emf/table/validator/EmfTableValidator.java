@@ -34,9 +34,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.junit.Assert;
 
-public class EmfTableValidator<R extends IEmfTableRow<R, ?>> extends Assert implements IDbTableValidator {
+public class EmfTableValidator<R extends IEmfTableRow<R, ?>> implements IDbTableValidator {
 
 	private final IEmfTable<R, ?, ?> table;
 	private final AssertionErrorMessageCollector errors;

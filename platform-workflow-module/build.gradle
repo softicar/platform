@@ -3,4 +3,6 @@ dependencies {
 	
 	// FIXME this should be provided as "api", on a higher level
 	implementation libs.commons.lang3
+
+	testImplementation testFixtures(project(':platform-core-module'))
 }

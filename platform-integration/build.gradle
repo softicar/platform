@@ -1,3 +1,5 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	implementation project(':platform-ajax')
 	implementation project(':platform-common')
@@ -14,6 +16,9 @@ dependencies {
 	implementation project(':platform-workflow-module')
 	implementation libs.gson
 	implementation libs.classgraph
+
+	testFixturesApi testFixtures(project(':platform-common'))
+	testFixturesImplementation project(':platform-core-module')
 
 	testRuntimeOnly libs.mariadb.java.client
 }
@@ -33,7 +38,6 @@ softicarCodeValidationSettings {
 
 		classesAllowedToHaveMainMethod: [
 			"com.softicar.platform.ajax.server.AjaxDomNodeServer",
-			"com.softicar.platform.ajax.testing.cases.TestCasesDiv",
 			"com.softicar.platform.common.core.java.code.validation.JavaCodeValidationEntryPoint",
 			"com.softicar.platform.core.module.program.ProgramStarter",
 			"com.softicar.platform.db.sql.expressions.SqlAllExpressionsGenerator",

@@ -94,6 +94,12 @@ subprojects {
 		options.encoding = "UTF-8"
 	}
 
+	plugins.withId('java-test-fixtures') {
+		compileTestFixturesJava {
+			options.encoding = "UTF-8"
+		}
+	}
+
 	processResources {
 		from('src/main/java') {
 			include '**/*.sqml'
@@ -136,6 +142,12 @@ subprojects {
 	java {
 		withJavadocJar()
 		withSourcesJar()
+	}
+	// IDEs attach the sources jar of a module to its test fixtures jar too
+	plugins.withId('java-test-fixtures') {
+		tasks.named('sourcesJar') {
+			from sourceSets.testFixtures.allSource
+		}
 	}
 	publishing {
 		repositories {
@@ -289,6 +301,17 @@ subprojects {
 				buildship.accessRules.add(new AccessRule('1', 'org/apache/commons/logging/**'))
 				buildship.accessRules.add(new AccessRule('1', 'org/apache/poi/ss/formula/functions/T'))
 				buildship.accessRules.add(new AccessRule('1', 'org/apache/xmlbeans/impl/**'))
+			}
+		}
+	}
+
+	// With test fixtures, Gradle puts the jars of the project on its test classpath, instead of its
+	// classes folders, so the Eclipse model would no longer tell Buildship that the tests use them.
+	plugins.withId('java-test-fixtures') {
+		eclipse.classpath.file.whenMerged {
+			def usedBy = [main: ['main', 'test', 'testFixtures'], testFixtures: ['test', 'testFixtures']]
+			entries.findAll { it.kind == 'src' && usedBy.containsKey(it.entryAttributes.gradle_scope) }.each {
+				it.entryAttributes.gradle_used_by_scope = usedBy[it.entryAttributes.gradle_scope].join(',')
 			}
 		}
 	}

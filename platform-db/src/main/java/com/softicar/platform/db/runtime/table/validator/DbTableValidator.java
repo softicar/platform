@@ -13,9 +13,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.junit.Assert;
 
-public class DbTableValidator<R> extends Assert implements IDbTableValidator {
+public class DbTableValidator<R> implements IDbTableValidator {
 
 	private final IDbTable<R, ?> table;
 	private final List<? extends IDbField<R, ?>> dataFields;

@@ -1,8 +1,7 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	api libs.jsch
-
-	api libs.junit
-	api libs.mockito.core
 
 	implementation libs.json.path
 	implementation libs.commons.codec
@@ -12,4 +11,7 @@ dependencies {
 	// Required to avoid SLF4J warnings during Gradle based builds.
 	implementation libs.slf4j.simple
 	implementation libs.log4j.core
+
+	testFixturesApi libs.junit
+	testFixturesApi libs.mockito.core
 }

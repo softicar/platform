@@ -1,3 +1,5 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	api project(':platform-ajax')
 	api project(':platform-db')
@@ -9,4 +11,8 @@ dependencies {
 	implementation libs.classgraph
 	implementation libs.commons.lang3
 	implementation libs.commons.text
+
+	testFixturesApi testFixtures(project(':platform-ajax'))
+	testFixturesApi testFixtures(project(':platform-db'))
+	testFixturesApi testFixtures(project(':platform-dom'))
 }

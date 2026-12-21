@@ -3,4 +3,6 @@ dependencies {
 
 	implementation libs.poi
 	implementation libs.poi.ooxml
+
+	testImplementation testFixtures(project(':platform-common'))
 }

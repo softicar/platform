@@ -1,3 +1,5 @@
+apply plugin: 'java-test-fixtures'
+
 dependencies {
 	api project(':platform-common')
 	api project(':platform-common-pdf')
@@ -14,6 +16,8 @@ dependencies {
 	implementation libs.outlook.module
 	implementation libs.flying.saucer.pdf
 	implementation libs.tinymce
+
+	testFixturesApi testFixtures(project(':platform-emf'))
 }
 
 // configure Eclipse project to export all dependencies
