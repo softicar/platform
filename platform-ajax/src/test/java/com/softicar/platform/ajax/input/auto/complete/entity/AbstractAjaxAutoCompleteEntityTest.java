@@ -662,6 +662,9 @@ public abstract class AbstractAjaxAutoCompleteEntityTest extends AbstractAjaxAut
 				"The given value number must not be lower than 1.",
 				number >= 1);
 
+			// each typed character makes the server re-render the popup, which would make its elements stale
+			waitForServer();
+
 			List<String> elementNames = getAutoCompletePopupValueNames();
 			assertTrue(//
 				String.format("Tried to click on value %s but the list only contained %s values.", number, elementNames.size()),
