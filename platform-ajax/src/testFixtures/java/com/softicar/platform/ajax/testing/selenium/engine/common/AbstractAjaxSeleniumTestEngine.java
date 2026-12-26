@@ -36,6 +36,7 @@ public abstract class AbstractAjaxSeleniumTestEngine extends TestWatcher impleme
 	protected final AjaxSeleniumWebDriverController webDriverController;
 	protected final AjaxSeleniumScreenshotQueue screenshotQueue;
 	private final AjaxSeleniumTestServerWaiter serverWaiter;
+	private final AjaxSeleniumTestPageWaiter pageWaiter;
 
 	public AbstractAjaxSeleniumTestEngine() {
 
@@ -43,6 +44,7 @@ public abstract class AbstractAjaxSeleniumTestEngine extends TestWatcher impleme
 		this.webDriverController = new AjaxSeleniumWebDriverController();
 		this.screenshotQueue = new AjaxSeleniumScreenshotQueue(this::getWebDriver);
 		this.serverWaiter = new AjaxSeleniumTestServerWaiter(this::getWebDriver);
+		this.pageWaiter = new AjaxSeleniumTestPageWaiter(this::getWebDriver);
 
 		// "defaultLogLevel" refers to a system property of the employed logging library.
 		System.setProperty("defaultLogLevel", "ERROR");
@@ -113,6 +115,7 @@ public abstract class AbstractAjaxSeleniumTestEngine extends TestWatcher impleme
 	private void navigateTo(String url) {
 
 		getWebDriver().get(url);
+		pageWaiter.waitForPage(url, DEFAULT_TIMEOUT);
 	}
 
 	private boolean isDocumentReady() {
